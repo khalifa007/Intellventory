@@ -1,0 +1,259 @@
+import { useState, useEffect } from 'react'
+import { Plus, Edit2, Trash2, MapPin } from 'lucide-react'
+import { storage } from '../utils/storage'
+
+const Warehouses = () => {
+  const [warehouses, setWarehouses] = useState([])
+  const [showForm, setShowForm] = useState(false)
+  const [editingWarehouse, setEditingWarehouse] = useState(null)
+  const [formData, setFormData] = useState({
+    name: '',
+    address: '',
+    lat: '',
+    lng: '',
+    capacity: ''
+  })
+
+  useEffect(() => {
+    loadWarehouses()
+  }, [])
+
+  const loadWarehouses = () => {
+    setWarehouses(storage.getWarehouses())
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    const warehouseData = {
+      name: formData.name,
+      address: formData.address,
+      location: {
+        lat: parseFloat(formData.lat),
+        lng: parseFloat(formData.lng)
+      },
+      capacity: parseInt(formData.capacity)
+    }
+
+    if (editingWarehouse) {
+      storage.updateWarehouse(editingWarehouse.id, warehouseData)
+    } else {
+      storage.addWarehouse(warehouseData)
+    }
+
+    resetForm()
+    loadWarehouses()
+  }
+
+  const handleEdit = (warehouse) => {
+    setEditingWarehouse(warehouse)
+    setFormData({
+      name: warehouse.name,
+      address: warehouse.address,
+      lat: warehouse.location.lat.toString(),
+      lng: warehouse.location.lng.toString(),
+      capacity: warehouse.capacity.toString()
+    })
+    setShowForm(true)
+  }
+
+  const handleDelete = (id) => {
+    if (confirm('Are you sure you want to delete this warehouse?')) {
+      storage.deleteWarehouse(id)
+      loadWarehouses()
+    }
+  }
+
+  const resetForm = () => {
+    setFormData({ name: '', address: '', lat: '', lng: '', capacity: '' })
+    setEditingWarehouse(null)
+    setShowForm(false)
+  }
+
+  const getWarehouseStock = (warehouseId) => {
+    const items = storage.getItems()
+    return items.reduce((sum, item) => {
+      return sum + (item.stockByWarehouse?.[warehouseId] || 0)
+    }, 0)
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Warehouses</h1>
+          <p className="text-gray-600 mt-1">Manage your warehouse locations</p>
+        </div>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="btn-primary flex items-center space-x-2"
+        >
+          <Plus className="h-5 w-5" />
+          <span>Add Warehouse</span>
+        </button>
+      </div>
+
+      {/* Form */}
+      {showForm && (
+        <div className="card">
+          <h2 className="text-xl font-bold mb-4">
+            {editingWarehouse ? 'Edit Warehouse' : 'Add New Warehouse'}
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="label">Warehouse Name</label>
+                <input
+                  type="text"
+                  required
+                  className="input-field"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g., Muscat Central Warehouse"
+                />
+              </div>
+
+              <div>
+                <label className="label">Capacity</label>
+                <input
+                  type="number"
+                  required
+                  className="input-field"
+                  value={formData.capacity}
+                  onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
+                  placeholder="e.g., 10000"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="label">Address</label>
+                <input
+                  type="text"
+                  required
+                  className="input-field"
+                  value={formData.address}
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  placeholder="e.g., Al Qurum, Muscat, Oman"
+                />
+              </div>
+
+              <div>
+                <label className="label">Latitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  className="input-field"
+                  value={formData.lat}
+                  onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
+                  placeholder="e.g., 23.5880"
+                />
+              </div>
+
+              <div>
+                <label className="label">Longitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  className="input-field"
+                  value={formData.lng}
+                  onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
+                  placeholder="e.g., 58.3829"
+                />
+              </div>
+            </div>
+
+            <div className="flex space-x-3">
+              <button type="submit" className="btn-primary">
+                {editingWarehouse ? 'Update Warehouse' : 'Add Warehouse'}
+              </button>
+              <button type="button" onClick={resetForm} className="btn-secondary">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Warehouses List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {warehouses.map(warehouse => {
+          const stock = getWarehouseStock(warehouse.id)
+          const utilization = ((stock / warehouse.capacity) * 100).toFixed(1)
+
+          return (
+            <div key={warehouse.id} className="card hover:shadow-lg transition-shadow">
+              <div className="flex justify-between items-start mb-3">
+                <h3 className="text-lg font-bold text-gray-900">{warehouse.name}</h3>
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => handleEdit(warehouse)}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(warehouse.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 text-sm">
+                <div className="flex items-start space-x-2">
+                  <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <span className="text-gray-600">{warehouse.address}</span>
+                </div>
+
+                <div className="pt-3 border-t space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Current Stock:</span>
+                    <span className="font-semibold">{stock} units</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Capacity:</span>
+                    <span className="font-semibold">{warehouse.capacity} units</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Utilization:</span>
+                    <span className={`font-semibold ${
+                      utilization > 80 ? 'text-red-600' : utilization > 60 ? 'text-orange-600' : 'text-green-600'
+                    }`}>
+                      {utilization}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className={`h-2 rounded-full ${
+                        utilization > 80 ? 'bg-red-600' : utilization > 60 ? 'bg-orange-600' : 'bg-green-600'
+                      }`}
+                      style={{ width: `${Math.min(utilization, 100)}%` }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="text-xs text-gray-500 pt-2">
+                  Coordinates: {warehouse.location.lat}, {warehouse.location.lng}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {warehouses.length === 0 && !showForm && (
+        <div className="card text-center py-12">
+          <p className="text-gray-600">No warehouses yet. Add your first warehouse to get started!</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Warehouses
