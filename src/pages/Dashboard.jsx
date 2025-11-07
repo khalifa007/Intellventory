@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
-import { Package, Warehouse, TrendingUp, AlertTriangle } from 'lucide-react'
+import { Package, Warehouse, TrendingUp, AlertTriangle, RefreshCw, Clock, Thermometer, Calendar } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { getAIInsights } from '../services/aiService'
+import { updateSensorReadings } from '../utils/mockData'
+import { useAuth } from '../context/AuthContext'
+import EnvironmentalMonitoring from '../components/EnvironmentalMonitoring'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 
@@ -15,20 +18,80 @@ L.Icon.Default.mergeOptions({
 })
 
 const Dashboard = () => {
+  const { currentUser } = useAuth()
   const [warehouses, setWarehouses] = useState([])
   const [items, setItems] = useState([])
   const [movements, setMovements] = useState([])
   const [aiInsights, setAiInsights] = useState(null)
+  const [shelves, setShelves] = useState([])
+  const [reservations, setReservations] = useState([])
+  const [lastUpdated, setLastUpdated] = useState(new Date())
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   useEffect(() => {
     loadData()
+
+    // Set up hourly auto-refresh (3600000ms = 1 hour)
+    const refreshInterval = setInterval(() => {
+      loadData()
+    }, 3600000)
+
+    // Cleanup interval on unmount
+    return () => clearInterval(refreshInterval)
   }, [])
 
   const loadData = () => {
-    setWarehouses(storage.getWarehouses())
-    setItems(storage.getItems())
-    setMovements(storage.getMovements())
+    setIsRefreshing(true)
+
+    // Update sensor readings (simulates real sensor updates)
+    updateSensorReadings()
+
+    // Load all data
+    let allWarehouses = storage.getWarehouses()
+    const allItems = storage.getItems()
+    const allMovements = storage.getMovements()
+    const allShelves = storage.getShelves()
+    const allReservations = storage.getReservations()
+
+    // Apply role-based filtering
+    if (currentUser) {
+      // Employees have access to all warehouses (empty assignedWarehouses array)
+      if (currentUser.role !== 'employee' && currentUser.assignedWarehouses && currentUser.assignedWarehouses.length > 0) {
+        // Filter warehouses for retailers and warehouse owners
+        allWarehouses = allWarehouses.filter(w => currentUser.assignedWarehouses.includes(w.id))
+
+        // Filter items to only show those in accessible warehouses
+        const accessibleWarehouseIds = new Set(currentUser.assignedWarehouses)
+
+        // Filter movements
+        const filteredMovements = allMovements.filter(m => accessibleWarehouseIds.has(m.warehouseId))
+
+        // Filter shelves
+        const filteredShelves = allShelves.filter(s => accessibleWarehouseIds.has(s.warehouseId))
+
+        // Filter reservations
+        const filteredReservations = allReservations.filter(r => accessibleWarehouseIds.has(r.warehouseId))
+
+        setMovements(filteredMovements)
+        setShelves(filteredShelves)
+        setReservations(filteredReservations)
+      } else {
+        // Employee - access to everything
+        setMovements(allMovements)
+        setShelves(allShelves)
+        setReservations(allReservations)
+      }
+    }
+
+    setWarehouses(allWarehouses)
+    setItems(allItems)
     setAiInsights(getAIInsights())
+    setLastUpdated(new Date())
+    setIsRefreshing(false)
+  }
+
+  const manualRefresh = () => {
+    loadData()
   }
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
@@ -44,9 +107,25 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Inventory Dashboard</h1>
-        <p className="text-gray-600 mt-1">Real-time overview of your inventory across Oman</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Inventory Dashboard</h1>
+          <p className="text-gray-600 mt-1">Real-time overview of your inventory across Oman</p>
+          <div className="flex items-center space-x-2 mt-2 text-sm text-gray-500">
+            <Clock className="h-4 w-4" />
+            <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
+            <span className="text-gray-400">•</span>
+            <span>Auto-refreshes hourly</span>
+          </div>
+        </div>
+        <button
+          onClick={manualRefresh}
+          disabled={isRefreshing}
+          className="btn-secondary flex items-center space-x-2"
+        >
+          <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <span>{isRefreshing ? 'Refreshing...' : 'Refresh Now'}</span>
+        </button>
       </div>
 
       {/* Stats Cards */}
@@ -107,22 +186,55 @@ const Dashboard = () => {
             />
             {warehouses.map(warehouse => {
               const stock = getWarehouseStock(warehouse.id)
+              const turnover = storage.calculateWarehouseTurnover(warehouse.id)
+              const warehouseShelves = shelves.filter(s => s.warehouseId === warehouse.id)
+              const criticalShelves = warehouseShelves.filter(s =>
+                s.temperature < s.temperatureThreshold.min || s.temperature > s.temperatureThreshold.max
+              ).length
+
               return (
                 <Marker
                   key={warehouse.id}
                   position={[warehouse.location.lat, warehouse.location.lng]}
                 >
                   <Popup>
-                    <div className="p-2">
+                    <div className="p-2 min-w-[250px]">
                       <h3 className="font-bold text-lg">{warehouse.name}</h3>
-                      <p className="text-sm text-gray-600">{warehouse.address}</p>
-                      <div className="mt-2 pt-2 border-t">
+                      {warehouse.type && (
+                        <span className="inline-block mt-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+                          {warehouse.type}
+                        </span>
+                      )}
+                      <p className="text-sm text-gray-600 mt-1">{warehouse.address}</p>
+
+                      <div className="mt-2 pt-2 border-t space-y-1">
                         <p className="text-sm"><strong>Total Items:</strong> {stock}</p>
                         <p className="text-sm"><strong>Capacity:</strong> {warehouse.capacity}</p>
                         <p className="text-sm">
                           <strong>Utilization:</strong> {((stock / warehouse.capacity) * 100).toFixed(1)}%
                         </p>
                       </div>
+
+                      <div className="mt-2 pt-2 border-t space-y-1">
+                        <p className="text-sm font-semibold">Inventory Turnover</p>
+                        <p className={`text-sm ${turnover.speedClass}`}>
+                          <strong>Speed:</strong> {turnover.speed}
+                        </p>
+                        <p className="text-xs text-gray-600">
+                          Rate: {turnover.turnoverRate}x per year
+                        </p>
+                      </div>
+
+                      {criticalShelves > 0 && (
+                        <div className="mt-2 pt-2 border-t">
+                          <div className="flex items-center space-x-1 text-red-600">
+                            <Thermometer className="h-4 w-4" />
+                            <p className="text-sm font-semibold">
+                              {criticalShelves} Critical Alert{criticalShelves > 1 ? 's' : ''}
+                            </p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </Popup>
                 </Marker>
@@ -130,6 +242,57 @@ const Dashboard = () => {
             })}
           </MapContainer>
         </div>
+      </div>
+
+      {/* Reservation Summary */}
+      <div className="card">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-2">
+            <Calendar className="h-6 w-6 text-primary-600" />
+            <h2 className="text-xl font-bold">Active Reservations</h2>
+          </div>
+          <span className="text-sm text-gray-500">
+            {reservations.filter(r => r.status === 'active').length} active
+          </span>
+        </div>
+
+        {reservations.filter(r => r.status === 'active').length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {reservations
+              .filter(r => r.status === 'active')
+              .slice(0, 3)
+              .map(res => (
+                <div key={res.id} className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-medium text-indigo-600 uppercase">
+                      {res.reservationType === 'shelf' ? 'Shelf' : 'Capacity'}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      {new Date(res.startDate).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="font-semibold text-gray-900 mb-1">{res.itemDetails.itemName}</p>
+                  <p className="text-sm text-gray-600">{res.warehouseName}</p>
+                  {res.reservationType === 'shelf' && (
+                    <p className="text-xs text-gray-500 mt-1">Shelf: {res.shelfName}</p>
+                  )}
+                  {res.reservationType === 'capacity' && (
+                    <p className="text-xs text-gray-500 mt-1">Capacity: {res.reservedCapacity} units</p>
+                  )}
+                  <div className="mt-2 pt-2 border-t border-indigo-200">
+                    <p className="text-xs text-gray-600">
+                      Until: {new Date(res.endDate).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-gray-500">
+            <Calendar className="h-12 w-12 text-gray-300 mx-auto mb-2" />
+            <p>No active reservations</p>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -170,6 +333,17 @@ const Dashboard = () => {
           <h2 className="text-xl font-bold mb-4">AI Insights Summary</h2>
           {aiInsights && (
             <div className="space-y-3">
+              {/* Financial Impact - Featured at top */}
+              {aiInsights.summary.financialImpact.totalPotentialSavings > 0 && (
+                <div className="p-4 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg">
+                  <p className="text-sm text-green-100 font-medium">Potential Savings Available</p>
+                  <p className="text-3xl font-bold">{aiInsights.summary.financialImpact.totalPotentialSavings} OMR</p>
+                  <p className="text-xs text-green-100 mt-1">
+                    From discount strategies vs. complete loss
+                  </p>
+                </div>
+              )}
+
               <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-600 font-medium">Critical Alerts</p>
                 <p className="text-2xl font-bold text-red-800">{aiInsights.summary.critical}</p>
@@ -177,6 +351,19 @@ const Dashboard = () => {
               <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
                 <p className="text-sm text-orange-600 font-medium">High Priority</p>
                 <p className="text-2xl font-bold text-orange-800">{aiInsights.summary.high}</p>
+              </div>
+
+              {aiInsights.summary.byType.expiration > 0 && (
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <p className="text-sm text-yellow-700 font-medium">Expiration Alerts</p>
+                  <p className="text-2xl font-bold text-yellow-800">{aiInsights.summary.byType.expiration}</p>
+                  <p className="text-xs text-yellow-600 mt-1">Items requiring discount action</p>
+                </div>
+              )}
+
+              <div className="p-4 bg-teal-50 border border-teal-200 rounded-lg">
+                <p className="text-sm text-teal-600 font-medium">Environmental Alerts</p>
+                <p className="text-2xl font-bold text-teal-800">{aiInsights.summary.byType.environmental || 0}</p>
               </div>
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-sm text-blue-600 font-medium">Restock Recommendations</p>
@@ -190,6 +377,21 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Environmental Monitoring for each warehouse */}
+      {warehouses.map(warehouse => {
+        const warehouseShelves = shelves.filter(s => s.warehouseId === warehouse.id)
+        if (warehouseShelves.length === 0) return null
+
+        return (
+          <EnvironmentalMonitoring
+            key={warehouse.id}
+            shelves={warehouseShelves}
+            warehouseName={warehouse.name}
+            warehouseType={warehouse.type}
+          />
+        )
+      })}
     </div>
   )
 }

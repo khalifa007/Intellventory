@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2, MapPin } from 'lucide-react'
+import { Plus, Edit2, Trash2, MapPin, Calendar } from 'lucide-react'
 import { storage } from '../utils/storage'
 
 const Warehouses = () => {
@@ -8,11 +8,14 @@ const Warehouses = () => {
   const [editingWarehouse, setEditingWarehouse] = useState(null)
   const [formData, setFormData] = useState({
     name: '',
+    type: 'Dry Storage',
     address: '',
     lat: '',
     lng: '',
     capacity: ''
   })
+
+  const warehouseTypes = ['Cold Storage', 'Frozen', 'Refrigerated', 'Dry Storage', 'Ambient']
 
   useEffect(() => {
     loadWarehouses()
@@ -27,6 +30,7 @@ const Warehouses = () => {
 
     const warehouseData = {
       name: formData.name,
+      type: formData.type,
       address: formData.address,
       location: {
         lat: parseFloat(formData.lat),
@@ -49,6 +53,7 @@ const Warehouses = () => {
     setEditingWarehouse(warehouse)
     setFormData({
       name: warehouse.name,
+      type: warehouse.type || 'Dry Storage',
       address: warehouse.address,
       lat: warehouse.location.lat.toString(),
       lng: warehouse.location.lng.toString(),
@@ -65,7 +70,7 @@ const Warehouses = () => {
   }
 
   const resetForm = () => {
-    setFormData({ name: '', address: '', lat: '', lng: '', capacity: '' })
+    setFormData({ name: '', type: 'Dry Storage', address: '', lat: '', lng: '', capacity: '' })
     setEditingWarehouse(null)
     setShowForm(false)
   }
@@ -75,6 +80,31 @@ const Warehouses = () => {
     return items.reduce((sum, item) => {
       return sum + (item.stockByWarehouse?.[warehouseId] || 0)
     }, 0)
+  }
+
+  const getReservedCapacity = (warehouseId) => {
+    const reservations = storage.getReservations()
+    const now = new Date()
+
+    // Filter active reservations for this warehouse
+    const activeReservations = reservations.filter(r =>
+      r.warehouseId === warehouseId &&
+      r.status === 'active' &&
+      new Date(r.endDate) >= now
+    )
+
+    // Calculate total reserved capacity
+    const totalReserved = activeReservations.reduce((sum, r) => {
+      if (r.reservationType === 'capacity') {
+        return sum + r.reservedCapacity
+      }
+      return sum
+    }, 0)
+
+    return {
+      count: activeReservations.length,
+      capacity: totalReserved
+    }
   }
 
   return (
@@ -111,6 +141,20 @@ const Warehouses = () => {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., Muscat Central Warehouse"
                 />
+              </div>
+
+              <div>
+                <label className="label">Warehouse Type</label>
+                <select
+                  required
+                  className="input-field"
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                >
+                  {warehouseTypes.map(type => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -180,12 +224,20 @@ const Warehouses = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {warehouses.map(warehouse => {
           const stock = getWarehouseStock(warehouse.id)
+          const reserved = getReservedCapacity(warehouse.id)
           const utilization = ((stock / warehouse.capacity) * 100).toFixed(1)
 
           return (
             <div key={warehouse.id} className="card hover:shadow-lg transition-shadow">
               <div className="flex justify-between items-start mb-3">
-                <h3 className="text-lg font-bold text-gray-900">{warehouse.name}</h3>
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">{warehouse.name}</h3>
+                  {warehouse.type && (
+                    <span className="inline-block mt-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+                      {warehouse.type}
+                    </span>
+                  )}
+                </div>
                 <div className="flex space-x-2">
                   <button
                     onClick={() => handleEdit(warehouse)}
@@ -226,6 +278,24 @@ const Warehouses = () => {
                     </span>
                   </div>
                 </div>
+
+                {reserved.count > 0 && (
+                  <div className="pt-3 border-t">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="h-4 w-4 text-indigo-600" />
+                        <span className="text-gray-600">Active Reservations:</span>
+                      </div>
+                      <span className="font-semibold text-indigo-600">{reserved.count}</span>
+                    </div>
+                    {reserved.capacity > 0 && (
+                      <div className="flex justify-between mt-1">
+                        <span className="text-gray-600 text-xs">Reserved Capacity:</span>
+                        <span className="font-semibold text-xs text-indigo-600">{reserved.capacity} units</span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="pt-2">
                   <div className="w-full bg-gray-200 rounded-full h-2">
