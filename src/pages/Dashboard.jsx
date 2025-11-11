@@ -98,6 +98,41 @@ const Dashboard = () => {
   const lowStockItems = items.filter(item => item.quantity < item.minStockLevel).length
   const recentMovements = movements.slice(0, 5)
 
+  // Calculate recent movement metrics (last 7 days)
+  const calculateRecentMovementMetrics = () => {
+    const now = new Date()
+    const sevenDaysAgo = new Date(now)
+    sevenDaysAgo.setDate(now.getDate() - 7)
+
+    // Filter movements from last 7 days
+    const recentMovementsData = movements.filter(m => {
+      const movementDate = new Date(m.timestamp)
+      return movementDate >= sevenDaysAgo
+    })
+
+    // Calculate total quantity moved (both in and out)
+    const totalQuantityMoved = recentMovementsData.reduce((sum, m) => sum + m.quantity, 0)
+
+    // Calculate inventory turnover rate
+    // Turnover = (Total quantity moved / Current total stock) * (365 / 7)
+    // This gives annualized turnover rate
+    const currentStock = totalItems || 1 // Avoid division by zero
+    const turnoverRate = (totalQuantityMoved / currentStock) * (365 / 7)
+
+    // Calculate daily movement velocity
+    const dailyVelocity = (totalQuantityMoved / 7).toFixed(1)
+
+    return {
+      count: recentMovementsData.length,
+      totalQuantityMoved,
+      turnoverRate: turnoverRate.toFixed(2),
+      dailyVelocity,
+      weeklyQuantity: totalQuantityMoved
+    }
+  }
+
+  const movementMetrics = calculateRecentMovementMetrics()
+
   const getWarehouseStock = (warehouseId) => {
     return items.reduce((sum, item) => {
       return sum + (item.stockByWarehouse?.[warehouseId] || 0)
@@ -152,9 +187,20 @@ const Dashboard = () => {
 
         <div className="card bg-gradient-to-br from-purple-500 to-purple-600 text-white">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-purple-100 text-sm">Recent Movements</p>
-              <p className="text-3xl font-bold mt-1">{movements.length}</p>
+            <div className="flex-1">
+              <p className="text-purple-100 text-sm">Recent Movements (7 Days)</p>
+              <p className="text-3xl font-bold mt-1">{movementMetrics.count}</p>
+              <div className="mt-2 space-y-1">
+                <p className="text-xs text-purple-100">
+                  <span className="font-semibold">{movementMetrics.weeklyQuantity}</span> units moved
+                </p>
+                <p className="text-xs text-purple-100">
+                  <span className="font-semibold">{movementMetrics.dailyVelocity}</span> units/day
+                </p>
+                <p className="text-xs text-purple-100">
+                  Turnover: <span className="font-semibold">{movementMetrics.turnoverRate}x</span>/year
+                </p>
+              </div>
             </div>
             <TrendingUp className="h-12 w-12 text-purple-200" />
           </div>
