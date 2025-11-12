@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
-import { Package, Warehouse, TrendingUp, AlertTriangle, RefreshCw, Clock, Thermometer, Calendar } from 'lucide-react'
+import { Package, Warehouse, TrendingUp, AlertTriangle, RefreshCw, Clock, Thermometer, Calendar, DollarSign, TrendingDown, Zap, Target } from 'lucide-react'
 import { storage } from '../utils/storage'
 import { getAIInsights } from '../services/aiService'
 import { updateSensorReadings } from '../utils/mockData'
@@ -162,6 +162,168 @@ const Dashboard = () => {
           <span>{isRefreshing ? 'Refreshing...' : 'Refresh Now'}</span>
         </button>
       </div>
+
+      {/* AI-Powered Savings Dashboard */}
+      {aiInsights && aiInsights.summary.businessSavings && (
+        <div className="card bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 border-2 border-emerald-200">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="p-3 bg-emerald-500 rounded-lg">
+              <Zap className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">AI-Powered Savings Prediction</h2>
+              <p className="text-gray-600">Follow AI recommendations to optimize cash flow and reduce costs</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* Total Savings Potential */}
+            <div className="bg-white rounded-xl p-5 shadow-md border border-emerald-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-green-600" />
+                </div>
+                <span className="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                  SAVINGS
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mb-1">Total AI-Predicted Savings</p>
+              <p className="text-3xl font-bold text-green-600">
+                {aiInsights.summary.businessSavings.totalAISavings} OMR
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                By following {aiInsights.summary.totalRecommendations} AI recommendations
+              </p>
+            </div>
+
+            {/* Cash Flow Improvement */}
+            <div className="bg-white rounded-xl p-5 shadow-md border border-blue-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <TrendingUp className="h-6 w-6 text-blue-600" />
+                </div>
+                <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
+                  CASH FLOW
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mb-1">Potential Cash Flow Improvement</p>
+              <p className="text-3xl font-bold text-blue-600">
+                {aiInsights.summary.businessSavings.cashFlowImprovement} OMR
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                Free up capital by optimizing inventory levels
+              </p>
+            </div>
+
+            {/* Overstocking Cost */}
+            <div className="bg-white rounded-xl p-5 shadow-md border border-orange-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2 bg-orange-100 rounded-lg">
+                  <TrendingDown className="h-6 w-6 text-orange-600" />
+                </div>
+                <span className="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">
+                  AT RISK
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mb-1">Money Tied in Overstocking</p>
+              <p className="text-3xl font-bold text-orange-600">
+                {aiInsights.summary.businessSavings.overstockingCost} OMR
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                Reduce excess inventory to improve efficiency
+              </p>
+            </div>
+
+            {/* Inventory Efficiency Score */}
+            <div className="bg-white rounded-xl p-5 shadow-md border border-purple-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Target className="h-6 w-6 text-purple-600" />
+                </div>
+                <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">
+                  EFFICIENCY
+                </span>
+              </div>
+              <p className="text-sm text-gray-600 mb-1">Inventory Efficiency Score</p>
+              <p className="text-3xl font-bold text-purple-600">
+                {aiInsights.summary.businessSavings.efficiencyScore}%
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                Based on AI analysis of inventory health
+              </p>
+            </div>
+          </div>
+
+          {/* Savings Breakdown */}
+          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Savings Breakdown by AI Recommendation Type</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Expiration Savings */}
+              <div className="flex items-center justify-between p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg border border-green-200">
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-gray-700">Expiration Prevention</p>
+                  <p className="text-2xl font-bold text-green-600 mt-1">
+                    {aiInsights.summary.businessSavings.breakdown.expirationSavings} OMR
+                  </p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {aiInsights.summary.businessSavings.recommendationsCount.expiration} items at risk
+                  </p>
+                </div>
+                <div className="ml-3 text-green-600">
+                  <Calendar className="h-8 w-8" />
+                </div>
+              </div>
+
+              {/* Overstocking Optimization */}
+              <div className="flex items-center justify-between p-4 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-lg border border-orange-200">
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-gray-700">Overstocking Reduction</p>
+                  <p className="text-2xl font-bold text-orange-600 mt-1">
+                    {aiInsights.summary.businessSavings.breakdown.overstockingSavings} OMR
+                  </p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {aiInsights.summary.businessSavings.recommendationsCount.slowMoving} slow-moving items
+                  </p>
+                </div>
+                <div className="ml-3 text-orange-600">
+                  <Package className="h-8 w-8" />
+                </div>
+              </div>
+
+              {/* Reallocation Efficiency */}
+              <div className="flex items-center justify-between p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-gray-700">Smart Reallocation</p>
+                  <p className="text-2xl font-bold text-blue-600 mt-1">
+                    {aiInsights.summary.businessSavings.breakdown.reallocationSavings} OMR
+                  </p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {aiInsights.summary.businessSavings.recommendationsCount.reallocation} optimization opportunities
+                  </p>
+                </div>
+                <div className="ml-3 text-blue-600">
+                  <Warehouse className="h-8 w-8" />
+                </div>
+              </div>
+            </div>
+
+            {/* Action Message */}
+            <div className="mt-5 p-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg text-white">
+              <div className="flex items-start space-x-3">
+                <Zap className="h-6 w-6 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-lg">Take Action Now to Unlock These Savings</p>
+                  <p className="text-sm text-emerald-50 mt-1">
+                    Visit the AI Insights page to review detailed recommendations and start implementing cost-saving strategies.
+                    Following AI predictions can improve your cash flow by <span className="font-bold">{aiInsights.summary.businessSavings.cashFlowImprovement} OMR</span> and
+                    reduce operational costs by <span className="font-bold">{aiInsights.summary.businessSavings.totalAISavings} OMR</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
