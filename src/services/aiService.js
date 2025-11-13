@@ -608,6 +608,77 @@ export const calculateOverallAccuracy = () => {
   }
 }
 
+// Calculate AI-driven business savings predictions
+export const calculateBusinessSavings = () => {
+  const items = storage.getItems()
+  const recommendations = storage.getRecommendations()
+
+  // 1. Calculate total inventory value (money tied up in inventory)
+  const totalInventoryValue = items.reduce((sum, item) => {
+    return sum + (item.quantity * item.price)
+  }, 0)
+
+  // 2. Calculate potential savings from expiration recommendations
+  const expirationRecommendations = recommendations.filter(r => r.type === 'expiration' && r.savingsAmount)
+  const expirationSavings = expirationRecommendations.reduce(
+    (sum, rec) => sum + parseFloat(rec.savingsAmount || 0),
+    0
+  )
+
+  // 3. Calculate overstocking costs (items above optimal stock level)
+  const overstockingCost = items.reduce((sum, item) => {
+    const optimalStock = item.minStockLevel * 1.5 // 50% buffer above minimum
+    if (item.quantity > optimalStock) {
+      const excessUnits = item.quantity - optimalStock
+      return sum + (excessUnits * item.price)
+    }
+    return sum
+  }, 0)
+
+  // 4. Calculate potential savings from reallocation (10% of reallocation value as savings from reduced storage costs)
+  const reallocationRecommendations = recommendations.filter(r => r.type === 'reallocation')
+  const reallocationSavings = reallocationRecommendations.reduce((sum, rec) => {
+    const item = items.find(i => i.id === rec.itemId)
+    if (item && rec.transferQuantity) {
+      // Assume 10% savings from optimized storage and reduced handling
+      return sum + (rec.transferQuantity * item.price * 0.10)
+    }
+    return sum
+  }, 0)
+
+  // 5. Calculate cash flow improvement from better inventory turnover
+  // Reducing inventory by 20% while maintaining service levels can free up cash
+  const cashFlowImprovement = totalInventoryValue * 0.20
+
+  // 6. Total AI-predicted savings
+  const totalAISavings = expirationSavings + (overstockingCost * 0.30) + reallocationSavings
+
+  // 7. Calculate inventory efficiency score (0-100)
+  const slowMovingItems = recommendations.filter(r => r.type === 'slow-moving').length
+  const totalItems = items.length
+  const efficiencyScore = totalItems > 0
+    ? Math.max(0, 100 - ((slowMovingItems / totalItems) * 100))
+    : 100
+
+  return {
+    totalInventoryValue: totalInventoryValue.toFixed(2),
+    totalAISavings: totalAISavings.toFixed(2),
+    breakdown: {
+      expirationSavings: expirationSavings.toFixed(2),
+      overstockingSavings: (overstockingCost * 0.30).toFixed(2),
+      reallocationSavings: reallocationSavings.toFixed(2)
+    },
+    cashFlowImprovement: cashFlowImprovement.toFixed(2),
+    overstockingCost: overstockingCost.toFixed(2),
+    efficiencyScore: efficiencyScore.toFixed(1),
+    recommendationsCount: {
+      expiration: expirationRecommendations.length,
+      reallocation: reallocationRecommendations.length,
+      slowMoving: slowMovingItems
+    }
+  }
+}
+
 // Get recommendations with AI-style insights
 export const getAIInsights = () => {
   // First, evaluate any pending recommendations
@@ -624,6 +695,9 @@ export const getAIInsights = () => {
 
   // Calculate overall AI accuracy
   const accuracyData = calculateOverallAccuracy()
+
+  // Calculate business savings predictions
+  const businessSavings = calculateBusinessSavings()
 
   const summary = {
     totalRecommendations: recommendations.length,
@@ -643,7 +717,8 @@ export const getAIInsights = () => {
       totalPotentialSavings: totalPotentialSavings.toFixed(2),
       expiringItemsCount: expirationRecommendations.length
     },
-    aiAccuracy: accuracyData
+    aiAccuracy: accuracyData,
+    businessSavings: businessSavings
   }
 
   return { recommendations, summary }
