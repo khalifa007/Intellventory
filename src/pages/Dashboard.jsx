@@ -163,8 +163,8 @@ const Dashboard = () => {
         </button>
       </div>
 
-      {/* AI-Powered Savings Dashboard */}
-      {aiInsights && aiInsights.summary.businessSavings && (
+      {/* AI-Powered Savings Dashboard - HIDDEN */}
+      {false && aiInsights && aiInsights.summary.businessSavings && (
         <div className="card bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 border-2 border-emerald-200">
           <div className="flex items-center space-x-3 mb-6">
             <div className="p-3 bg-emerald-500 rounded-lg">
