@@ -541,17 +541,6 @@ const Dashboard = () => {
           <h2 className="text-xl font-bold mb-4">AI Insights Summary</h2>
           {aiInsights && (
             <div className="space-y-3">
-              {/* Financial Impact - Featured at top */}
-              {aiInsights.summary.financialImpact.totalPotentialSavings > 0 && (
-                <div className="p-4 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg">
-                  <p className="text-sm text-green-100 font-medium">Potential Savings Available</p>
-                  <p className="text-3xl font-bold">{aiInsights.summary.financialImpact.totalPotentialSavings} OMR</p>
-                  <p className="text-xs text-green-100 mt-1">
-                    From discount strategies vs. complete loss
-                  </p>
-                </div>
-              )}
-
               <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-600 font-medium">Critical Alerts</p>
                 <p className="text-2xl font-bold text-red-800">{aiInsights.summary.critical}</p>
