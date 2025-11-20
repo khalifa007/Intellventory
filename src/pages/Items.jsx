@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2, QrCode, Package } from 'lucide-react'
+import { Plus, Edit2, Trash2, QrCode, Package, Upload } from 'lucide-react'
 import { storage } from '../utils/storage'
 import QRCodeComponent from 'react-qr-code'
+import CSVImport from '../components/CSVImport'
 
 const Items = () => {
   const [items, setItems] = useState([])
   const [showForm, setShowForm] = useState(false)
+  const [showImport, setShowImport] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
   const [showQR, setShowQR] = useState(null)
   const [formData, setFormData] = useState({
@@ -83,14 +85,31 @@ const Items = () => {
           <h1 className="text-3xl font-bold text-gray-900">Inventory Items</h1>
           <p className="text-gray-600 mt-1">Manage your inventory catalog</p>
         </div>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="btn-primary flex items-center space-x-2"
-        >
-          <Plus className="h-5 w-5" />
-          <span>Add Item</span>
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowImport(!showImport)}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2"
+          >
+            <Upload className="h-5 w-5" />
+            <span>Import CSV/Excel</span>
+          </button>
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="btn-primary flex items-center space-x-2"
+          >
+            <Plus className="h-5 w-5" />
+            <span>Add Item</span>
+          </button>
+        </div>
       </div>
+
+      {/* CSV Import */}
+      {showImport && (
+        <CSVImport onImportComplete={() => {
+          loadItems()
+          setShowImport(false)
+        }} />
+      )}
 
       {/* Form */}
       {showForm && (
