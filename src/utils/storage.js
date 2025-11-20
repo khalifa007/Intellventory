@@ -652,5 +652,121 @@ export const storage = {
 
   clearEventLogs: () => {
     localStorage.setItem('eventLogs', JSON.stringify([]))
+  },
+
+  // Trucks
+  getTrucks: () => {
+    const data = localStorage.getItem('trucks')
+    return data ? JSON.parse(data) : []
+  },
+
+  setTrucks: (trucks) => {
+    localStorage.setItem('trucks', JSON.stringify(trucks))
+  },
+
+  addTruck: (truck) => {
+    const trucks = storage.getTrucks()
+    const newTruck = {
+      ...truck,
+      id: `TRK-${Date.now()}`,
+      createdAt: new Date().toISOString()
+    }
+    trucks.push(newTruck)
+    storage.setTrucks(trucks)
+    return newTruck
+  },
+
+  updateTruck: (id, updates) => {
+    const trucks = storage.getTrucks()
+    const index = trucks.findIndex(t => t.id === id)
+    if (index !== -1) {
+      trucks[index] = { ...trucks[index], ...updates }
+      storage.setTrucks(trucks)
+      return trucks[index]
+    }
+    return null
+  },
+
+  deleteTruck: (id) => {
+    const trucks = storage.getTrucks().filter(t => t.id !== id)
+    storage.setTrucks(trucks)
+  },
+
+  // Warehouse to House Deliveries
+  getWarehouseToHouseDeliveries: () => {
+    const data = localStorage.getItem('warehouseToHouseDeliveries')
+    return data ? JSON.parse(data) : []
+  },
+
+  setWarehouseToHouseDeliveries: (deliveries) => {
+    localStorage.setItem('warehouseToHouseDeliveries', JSON.stringify(deliveries))
+  },
+
+  addWarehouseToHouseDelivery: (delivery) => {
+    const deliveries = storage.getWarehouseToHouseDeliveries()
+    const newDelivery = {
+      ...delivery,
+      id: `WHD-${Date.now()}`,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    }
+    deliveries.push(newDelivery)
+    storage.setWarehouseToHouseDeliveries(deliveries)
+    return newDelivery
+  },
+
+  updateWarehouseToHouseDelivery: (id, updates) => {
+    const deliveries = storage.getWarehouseToHouseDeliveries()
+    const index = deliveries.findIndex(d => d.id === id)
+    if (index !== -1) {
+      deliveries[index] = { ...deliveries[index], ...updates }
+      storage.setWarehouseToHouseDeliveries(deliveries)
+      return deliveries[index]
+    }
+    return null
+  },
+
+  deleteWarehouseToHouseDelivery: (id) => {
+    const deliveries = storage.getWarehouseToHouseDeliveries().filter(d => d.id !== id)
+    storage.setWarehouseToHouseDeliveries(deliveries)
+  },
+
+  // Shop Orders (B2C)
+  getShopOrders: () => {
+    const data = localStorage.getItem('shopOrders')
+    return data ? JSON.parse(data) : []
+  },
+
+  setShopOrders: (orders) => {
+    localStorage.setItem('shopOrders', JSON.stringify(orders))
+  },
+
+  addShopOrder: (order) => {
+    const orders = storage.getShopOrders()
+    const newOrder = {
+      ...order,
+      id: `ORD-${Date.now()}`,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    }
+    orders.push(newOrder)
+    storage.setShopOrders(orders)
+    return newOrder
+  },
+
+  updateShopOrder: (id, updates) => {
+    const orders = storage.getShopOrders()
+    const index = orders.findIndex(o => o.id === id)
+    if (index !== -1) {
+      orders[index] = { ...orders[index], ...updates }
+      storage.setShopOrders(orders)
+      return orders[index]
+    }
+    return null
+  },
+
+  deleteShopOrder: (id) => {
+    const orders = storage.getShopOrders().filter(o => o.id !== id)
+    storage.setShopOrders(orders)
   }
 }

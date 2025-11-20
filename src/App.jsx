@@ -11,6 +11,11 @@ import Suppliers from './pages/Suppliers'
 import PurchaseOrders from './pages/PurchaseOrders'
 import Marketplace from './pages/Marketplace'
 import QRTransfers from './pages/QRTransfers'
+import TruckTracking from './pages/TruckTracking'
+import WarehouseToHouse from './pages/WarehouseToHouse'
+import LogisticsSimulator from './pages/LogisticsSimulator'
+import Shop from './pages/Shop'
+import OrderMerging from './pages/OrderMerging'
 import Login from './pages/Login'
 import { initializeData, initializeUsers } from './utils/mockData'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -85,6 +90,11 @@ function App() {
                       <Route path="/qr-transfers" element={<QRTransfers />} />
                       <Route path="/reservations" element={<Reservations />} />
                       <Route path="/ai-recommendations" element={<AIRecommendations />} />
+                      <Route path="/truck-tracking" element={<TruckTracking />} />
+                      <Route path="/warehouse-to-house" element={<WarehouseToHouse />} />
+                      <Route path="/logistics-simulator" element={<LogisticsSimulator />} />
+                      <Route path="/shop" element={<Shop />} />
+                      <Route path="/order-merging" element={<OrderMerging />} />
                     </Routes>
                   </main>
                 </div>
