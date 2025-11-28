@@ -44,7 +44,7 @@ const Navbar = () => {
     { path: '/', label: 'Dashboard', icon: Activity },
     { path: '/warehouses', label: 'Warehouses', icon: Warehouse },
     { path: '/items', label: 'Items', icon: Package },
-    { path: '/shop', label: 'Shop', icon: Store },
+    // { path: '/shop', label: 'Shop', icon: Store },
     { path: '/marketplace', label: 'Marketplace', icon: ShoppingCart },
     { path: '/ai-recommendations', label: 'AI Insights', icon: Brain }
   ]
