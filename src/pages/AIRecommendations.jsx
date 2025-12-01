@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Brain, AlertTriangle, TrendingUp, RefreshCw, Package, ArrowRightLeft, Clock, DollarSign, Percent, Target, TrendingUp as TrendUp, TrendingDown } from 'lucide-react'
+import { Brain, AlertTriangle, TrendingUp, RefreshCw, Package, ArrowRightLeft, Clock, DollarSign, Percent, Target, TrendingUp as TrendUp, TrendingDown, Building2 } from 'lucide-react'
 import { getAIInsights } from '../services/aiService'
 import {
   Chart as ChartJS,
@@ -15,6 +15,7 @@ import {
 } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
 import { storage } from '../utils/storage'
+import CompanyStockCard from '../components/CompanyStockCard'
 
 ChartJS.register(
   CategoryScale,
@@ -32,6 +33,8 @@ const AIRecommendations = () => {
   const [aiData, setAiData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [companyFilter, setCompanyFilter] = useState('all')
+  const [companyPriorityFilter, setCompanyPriorityFilter] = useState('all')
 
   useEffect(() => {
     loadRecommendations()
@@ -57,11 +60,22 @@ const AIRecommendations = () => {
     )
   }
 
-  const { recommendations, summary } = aiData
+  const { recommendations, summary, companyStocks } = aiData
 
   const filteredRecommendations = filter === 'all'
     ? recommendations
     : recommendations.filter(r => r.priority === filter)
+
+  // Filter companies by both type and priority
+  let filteredCompanies = companyStocks || []
+
+  if (companyFilter !== 'all') {
+    filteredCompanies = filteredCompanies.filter(c => c.type === companyFilter)
+  }
+
+  if (companyPriorityFilter !== 'all') {
+    filteredCompanies = filteredCompanies.filter(c => c.priority === companyPriorityFilter)
+  }
 
   const getPriorityIcon = (priority) => {
     switch (priority) {
@@ -106,25 +120,49 @@ const AIRecommendations = () => {
     }
   }
 
-  // Chart data for stock levels
-  const items = storage.getItems()
-  const lowStockItems = items.filter(i => i.quantity < i.minStockLevel).slice(0, 10)
+  // Chart data for company stock levels - showing companies by priority
+  const criticalCompanies = companyStocks?.filter(c => c.priority === 'critical') || []
+  const highCompanies = companyStocks?.filter(c => c.priority === 'high') || []
+  const mediumCompanies = companyStocks?.filter(c => c.priority === 'medium') || []
+  const lowPriorityCompanies = companyStocks?.filter(c => c.priority === 'low') || []
 
   const stockChartData = {
-    labels: lowStockItems.map(i => i.name.substring(0, 20)),
+    labels: ['Critical', 'High', 'Medium', 'Low'],
     datasets: [
       {
-        label: 'Current Stock',
-        data: lowStockItems.map(i => i.quantity),
-        backgroundColor: 'rgba(239, 68, 68, 0.5)',
-        borderColor: 'rgba(239, 68, 68, 1)',
+        label: 'Suppliers',
+        data: [
+          criticalCompanies.filter(c => c.type === 'supplier').length,
+          highCompanies.filter(c => c.type === 'supplier').length,
+          mediumCompanies.filter(c => c.type === 'supplier').length,
+          lowPriorityCompanies.filter(c => c.type === 'supplier').length
+        ],
+        backgroundColor: 'rgba(99, 102, 241, 0.5)',
+        borderColor: 'rgba(99, 102, 241, 1)',
         borderWidth: 1
       },
       {
-        label: 'Minimum Stock',
-        data: lowStockItems.map(i => i.minStockLevel),
-        backgroundColor: 'rgba(34, 197, 94, 0.5)',
-        borderColor: 'rgba(34, 197, 94, 1)',
+        label: 'Customers/Renters',
+        data: [
+          criticalCompanies.filter(c => c.type === 'customer_renter').length,
+          highCompanies.filter(c => c.type === 'customer_renter').length,
+          mediumCompanies.filter(c => c.type === 'customer_renter').length,
+          lowPriorityCompanies.filter(c => c.type === 'customer_renter').length
+        ],
+        backgroundColor: 'rgba(168, 85, 247, 0.5)',
+        borderColor: 'rgba(168, 85, 247, 1)',
+        borderWidth: 1
+      },
+      {
+        label: 'Brands',
+        data: [
+          criticalCompanies.filter(c => c.type === 'brand_manufacturer').length,
+          highCompanies.filter(c => c.type === 'brand_manufacturer').length,
+          mediumCompanies.filter(c => c.type === 'brand_manufacturer').length,
+          lowPriorityCompanies.filter(c => c.type === 'brand_manufacturer').length
+        ],
+        backgroundColor: 'rgba(236, 72, 153, 0.5)',
+        borderColor: 'rgba(236, 72, 153, 1)',
         borderWidth: 1
       }
     ]
@@ -293,7 +331,8 @@ const AIRecommendations = () => {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card">
-          <h2 className="text-xl font-bold mb-4">Low Stock Items Analysis</h2>
+          <h2 className="text-xl font-bold mb-4">Company Stock Level Analysis</h2>
+          <p className="text-sm text-gray-600 mb-4">Distribution of companies across priority levels</p>
           <Bar data={stockChartData} options={{ responsive: true, maintainAspectRatio: true }} />
         </div>
         <div className="card">
@@ -301,6 +340,111 @@ const AIRecommendations = () => {
           <Line data={movementTrend} options={{ responsive: true, maintainAspectRatio: true }} />
         </div>
       </div>
+
+      {/* Company Stock Tracking Section */}
+      {companyStocks && companyStocks.length > 0 && (
+        <div className="card bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200">
+          <div className="flex items-center space-x-3 mb-6">
+            <Building2 className="h-8 w-8 text-indigo-600" />
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Company Stock Level Tracking</h2>
+              <p className="text-gray-600">Monitor inventory levels across suppliers, customers, and brands</p>
+            </div>
+          </div>
+
+          {/* Summary Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div className="bg-white rounded-lg p-4 shadow-sm">
+              <p className="text-sm text-gray-600">Total Companies</p>
+              <p className="text-2xl font-bold text-gray-900">{summary.companyStocks.total}</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 shadow-sm">
+              <p className="text-sm text-red-600">Critical</p>
+              <p className="text-2xl font-bold text-red-600">{summary.companyStocks.critical}</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 shadow-sm">
+              <p className="text-sm text-orange-600">High Priority</p>
+              <p className="text-2xl font-bold text-orange-600">{summary.companyStocks.high}</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 shadow-sm">
+              <p className="text-sm text-blue-600">Needs Attention</p>
+              <p className="text-2xl font-bold text-blue-600">{summary.companyStocks.medium}</p>
+            </div>
+          </div>
+
+          {/* Priority Filter Row */}
+          <div className="mb-4">
+            <p className="text-sm font-semibold text-gray-700 mb-2">Filter by Priority:</p>
+            <div className="flex space-x-2 overflow-x-auto">
+              {['all', 'critical', 'high', 'medium', 'low'].map(priority => (
+                <button
+                  key={priority}
+                  onClick={() => setCompanyPriorityFilter(priority)}
+                  className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                    companyPriorityFilter === priority
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-white text-gray-700 hover:bg-indigo-100'
+                  }`}
+                >
+                  {priority === 'all' ? 'All' : priority.charAt(0).toUpperCase() + priority.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Company Type Filter Row */}
+          <div className="mb-4">
+            <p className="text-sm font-semibold text-gray-700 mb-2">Filter by Type:</p>
+            <div className="flex space-x-2 overflow-x-auto">
+              <button
+                onClick={() => setCompanyFilter('all')}
+                className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                  companyFilter === 'all' ? 'bg-purple-600 text-white' : 'bg-white text-gray-700 hover:bg-purple-100'
+                }`}
+              >
+                All Companies ({companyStocks.length})
+              </button>
+              <button
+                onClick={() => setCompanyFilter('supplier')}
+                className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                  companyFilter === 'supplier' ? 'bg-purple-600 text-white' : 'bg-white text-gray-700 hover:bg-purple-100'
+                }`}
+              >
+                Suppliers ({summary.companyStocks.byType.suppliers})
+              </button>
+              <button
+                onClick={() => setCompanyFilter('customer_renter')}
+                className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                  companyFilter === 'customer_renter' ? 'bg-purple-600 text-white' : 'bg-white text-gray-700 hover:bg-purple-100'
+                }`}
+              >
+                Customers/Renters ({summary.companyStocks.byType.renters})
+              </button>
+              <button
+                onClick={() => setCompanyFilter('brand_manufacturer')}
+                className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                  companyFilter === 'brand_manufacturer' ? 'bg-purple-600 text-white' : 'bg-white text-gray-700 hover:bg-purple-100'
+                }`}
+              >
+                Brands ({summary.companyStocks.byType.brands})
+              </button>
+            </div>
+          </div>
+
+          {/* Company Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredCompanies.length > 0 ? (
+              filteredCompanies.map(company => (
+                <CompanyStockCard key={company.id} company={company} />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8 text-gray-500">
+                No companies found with the selected filters
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="card">

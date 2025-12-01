@@ -768,5 +768,38 @@ export const storage = {
   deleteShopOrder: (id) => {
     const orders = storage.getShopOrders().filter(o => o.id !== id)
     storage.setShopOrders(orders)
+  },
+
+  // Company Stocks (for AI recommendations)
+  getCompanyStocks: () => {
+    const data = localStorage.getItem('companyStocks')
+    return data ? JSON.parse(data) : []
+  },
+
+  setCompanyStocks: (companies) => {
+    localStorage.setItem('companyStocks', JSON.stringify(companies))
+  },
+
+  addCompanyStock: (company) => {
+    const companies = storage.getCompanyStocks()
+    const newCompany = {
+      ...company,
+      id: `company-${Date.now()}`,
+      createdAt: new Date().toISOString()
+    }
+    companies.push(newCompany)
+    storage.setCompanyStocks(companies)
+    return newCompany
+  },
+
+  updateCompanyStock: (id, updates) => {
+    const companies = storage.getCompanyStocks()
+    const index = companies.findIndex(c => c.id === id)
+    if (index !== -1) {
+      companies[index] = { ...companies[index], ...updates }
+      storage.setCompanyStocks(companies)
+      return companies[index]
+    }
+    return null
   }
 }

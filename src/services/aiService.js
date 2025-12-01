@@ -721,5 +721,187 @@ export const getAIInsights = () => {
     businessSavings: businessSavings
   }
 
-  return { recommendations, summary }
+  // Analyze company stock levels
+  const companyStocks = analyzeCompanyStockLevels()
+
+  // Add company stocks to summary
+  summary.companyStocks = {
+    total: companyStocks.length,
+    critical: companyStocks.filter(c => c.priority === 'critical').length,
+    high: companyStocks.filter(c => c.priority === 'high').length,
+    medium: companyStocks.filter(c => c.priority === 'medium').length,
+    low: companyStocks.filter(c => c.priority === 'low').length,
+    byType: {
+      suppliers: companyStocks.filter(c => c.type === 'supplier').length,
+      renters: companyStocks.filter(c => c.type === 'customer_renter').length,
+      brands: companyStocks.filter(c => c.type === 'brand_manufacturer').length
+    }
+  }
+
+  return { recommendations, summary, companyStocks }
+}
+
+// Helper function to get company inventory
+const getCompanyInventory = (company) => {
+  const inventory = []
+
+  if (company.type === 'supplier' && company.stockTracking?.inventory) {
+    Object.values(company.stockTracking.inventory).forEach(item => {
+      inventory.push({
+        quantity: item.quantity,
+        minStock: item.minStock,
+        maxStock: item.maxStock,
+        unitPrice: item.unitPrice,
+        itemName: item.itemName
+      })
+    })
+  } else if (company.type === 'customer_renter' && company.stockTracking?.storedItems) {
+    company.stockTracking.storedItems.forEach(item => {
+      inventory.push({
+        quantity: item.quantity,
+        minStock: item.minStock,
+        maxStock: item.maxStock,
+        unitPrice: item.unitValue,
+        itemName: item.itemName,
+        expirationDate: item.expirationDate
+      })
+    })
+  } else if (company.type === 'brand_manufacturer' && company.stockTracking?.brandProducts) {
+    company.stockTracking.brandProducts.forEach(item => {
+      inventory.push({
+        quantity: item.totalQuantity,
+        minStock: item.minStockLevel,
+        maxStock: item.maxStockLevel,
+        unitPrice: item.unitPrice,
+        itemName: item.itemName
+      })
+    })
+  }
+
+  return inventory
+}
+
+// Calculate company priority based on stock levels
+const calculateCompanyPriority = (company) => {
+  let score = 0
+  const issues = []
+
+  // Get inventory
+  const inventory = getCompanyInventory(company)
+
+  // 1. STOCK DEVIATION SCORE (0-40 points)
+  let criticalCount = 0
+  let highCount = 0
+  let mediumCount = 0
+
+  inventory.forEach(item => {
+    const optimal = (item.minStock + item.maxStock) / 2
+    const deviation = (item.quantity - optimal) / optimal
+
+    if (deviation <= -0.5 || deviation >= 1.5) {
+      criticalCount++ // 50%+ below min OR 150%+ above max
+    } else if (deviation <= -0.3 || deviation >= 1.3) {
+      highCount++ // 30%+ deviation
+    } else if (deviation <= -0.1 || deviation >= 1.1) {
+      mediumCount++ // 10%+ deviation
+    }
+  })
+
+  if (criticalCount > 0) {
+    score += 40
+  } else if (highCount > 0) {
+    score += 30
+  } else if (mediumCount > 0) {
+    score += 15
+  }
+
+  // 2. FINANCIAL IMPACT SCORE (0-30 points)
+  let valueAtRisk = 0
+  inventory.forEach(item => {
+    const optimal = (item.minStock + item.maxStock) / 2
+    const deviation = (item.quantity - optimal) / optimal
+
+    if (deviation <= -0.3) {
+      // Understocked - potential lost sales
+      const shortage = item.minStock - item.quantity
+      if (shortage > 0) {
+        valueAtRisk += shortage * item.unitPrice * 0.7
+      }
+    } else if (deviation >= 1.3) {
+      // Overstocked - tied up capital
+      const excess = item.quantity - item.maxStock
+      if (excess > 0) {
+        valueAtRisk += excess * item.unitPrice * 0.3
+      }
+    }
+  })
+
+  if (valueAtRisk > 10000) {
+    score += 30
+  } else if (valueAtRisk > 5000) {
+    score += 20
+  } else if (valueAtRisk > 1000) {
+    score += 10
+  }
+
+  // 3. URGENCY SCORE (0-20 points) - For renters with expiring items
+  if (company.type === 'customer_renter' && company.stockTracking?.storedItems) {
+    const now = new Date()
+    const expiringItems = company.stockTracking.storedItems.filter(item => {
+      if (!item.expirationDate) return false
+      const expirationDate = new Date(item.expirationDate)
+      const daysUntil = Math.ceil((expirationDate - now) / (1000 * 60 * 60 * 24))
+      return daysUntil <= 14 && daysUntil > 0
+    })
+
+    if (expiringItems.length > 0) {
+      score += 20
+    }
+  }
+
+  // 4. CAPACITY ISSUES (0-10 points) - For renters
+  if (company.type === 'customer_renter' && company.stockTracking) {
+    const utilization = company.stockTracking.capacityUsed / company.stockTracking.capacityLimit
+
+    if (utilization > 0.95) {
+      score += 10
+    } else if (utilization < 0.3) {
+      score += 5
+    }
+  }
+
+  // DETERMINE FINAL PRIORITY
+  let priority, stockStatus
+
+  if (score >= 60) {
+    priority = 'critical'
+    stockStatus = 'critical'
+  } else if (score >= 35) {
+    priority = 'high'
+    stockStatus = 'needs_attention'
+  } else if (score >= 15) {
+    priority = 'medium'
+    stockStatus = 'needs_attention'
+  } else {
+    priority = 'low'
+    stockStatus = 'optimal'
+  }
+
+  return { priority, stockStatus, score }
+}
+
+// Analyze company stock levels
+export const analyzeCompanyStockLevels = () => {
+  const companyStocks = storage.getCompanyStocks()
+
+  const analyzedCompanies = companyStocks.map(company => {
+    const analysis = calculateCompanyPriority(company)
+    return { ...company, ...analysis }
+  })
+
+  // Sort by priority
+  const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 }
+  analyzedCompanies.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+
+  return analyzedCompanies
 }

@@ -931,6 +931,1232 @@ const generateSampleReservations = () => {
   ]
 }
 
+// Mock Company Stock Data (for AI Recommendations)
+const generateCompanyStockData = () => {
+  const companies = []
+
+  // ========== SUPPLIERS (8 total) ==========
+
+  // CRITICAL (2)
+  companies.push({
+    id: 'sup-stock-1',
+    name: 'Electronics Express Oman',
+    type: 'supplier',
+    contactPerson: 'Khalid Al-Harthy',
+    email: 'khalid@electronicsexpress.om',
+    phone: '+968 2456 7890',
+    stockTracking: {
+      suppliedProducts: ['108', '110', '102'],
+      inventory: {
+        '108': { quantity: 25, minStock: 150, maxStock: 800, unitPrice: 35.00, itemName: 'Logitech Wireless Keyboard' },
+        '110': { quantity: 1500, minStock: 100, maxStock: 800, unitPrice: 20.00, itemName: 'Microsoft Wireless Mouse' },
+        '102': { quantity: 150, minStock: 40, maxStock: 200, unitPrice: 299.99, itemName: 'Samsung 27" Monitor' }
+      },
+      totalValue: 71375.00,
+      utilizationRate: 125.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      valueAtRisk: 18500.00,
+      issues: [
+        'Critical shortage: Wireless Keyboard (25/150)',
+        'Major overstock: Wireless Mouse (1500/800)',
+        '18,500.00 OMR at risk'
+      ]
+    },
+    priority: 'critical',
+    stockStatus: 'critical'
+  })
+
+  companies.push({
+    id: 'sup-stock-2',
+    name: 'TechGear Distributors LLC',
+    type: 'supplier',
+    contactPerson: 'Ahmed Al-Maskari',
+    email: 'ahmed@techgear.om',
+    phone: '+968 2457 1234',
+    stockTracking: {
+      suppliedProducts: ['107', '109'],
+      inventory: {
+        '107': { quantity: 15, minStock: 100, maxStock: 500, unitPrice: 45.00, itemName: 'Ergonomic Office Chair' },
+        '109': { quantity: 850, minStock: 80, maxStock: 400, unitPrice: 18.50, itemName: 'USB-C Cable (2m)' }
+      },
+      totalValue: 16400.00,
+      utilizationRate: 142.3,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      valueAtRisk: 12200.00,
+      issues: [
+        'Critical shortage: Office Chair (15/100)',
+        'Severe overstock: USB-C Cable (850/400)',
+        '12,200.00 OMR at risk'
+      ]
+    },
+    priority: 'critical',
+    stockStatus: 'critical'
+  })
+
+  // HIGH (2)
+  companies.push({
+    id: 'sup-stock-3',
+    name: 'Office Furniture Plus',
+    type: 'supplier',
+    contactPerson: 'Sara Al-Hinai',
+    email: 'sara@officefurniture.om',
+    phone: '+968 2458 5678',
+    stockTracking: {
+      suppliedProducts: ['103', '104'],
+      inventory: {
+        '103': { quantity: 180, minStock: 50, maxStock: 150, unitPrice: 499.99, itemName: 'Executive Desk' },
+        '104': { quantity: 25, minStock: 60, maxStock: 250, unitPrice: 12.99, itemName: 'A4 Paper Ream (500 sheets)' }
+      },
+      totalValue: 90323.00,
+      utilizationRate: 118.2,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      valueAtRisk: 7800.00,
+      issues: [
+        'Overstock: Executive Desk (180/150)',
+        'Understock: A4 Paper (25/60)',
+        '7,800.00 OMR at risk'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'sup-stock-4',
+    name: 'Stationery World Oman',
+    type: 'supplier',
+    contactPerson: 'Mohammed Al-Siyabi',
+    email: 'mohammed@stationeryworld.om',
+    phone: '+968 2459 9012',
+    stockTracking: {
+      suppliedProducts: ['105', '106'],
+      inventory: {
+        '105': { quantity: 320, minStock: 100, maxStock: 250, unitPrice: 8.50, itemName: 'Premium Ballpoint Pens (Box of 50)' },
+        '106': { quantity: 45, minStock: 80, maxStock: 300, unitPrice: 15.99, itemName: 'Spiral Notebooks (Pack of 10)' }
+      },
+      totalValue: 3439.55,
+      utilizationRate: 112.8,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      valueAtRisk: 1850.00,
+      issues: [
+        'Overstock: Pens (320/250)',
+        'Understock: Notebooks (45/80)',
+        '1,850.00 OMR at risk'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  // MEDIUM (2)
+  companies.push({
+    id: 'sup-stock-5',
+    name: 'Digital Supplies Co.',
+    type: 'supplier',
+    contactPerson: 'Laila Al-Balushi',
+    email: 'laila@digitalsupplies.om',
+    phone: '+968 2460 3456',
+    stockTracking: {
+      suppliedProducts: ['108', '109'],
+      inventory: {
+        '108': { quantity: 420, minStock: 150, maxStock: 800, unitPrice: 35.00, itemName: 'Logitech Wireless Keyboard' },
+        '109': { quantity: 260, minStock: 80, maxStock: 400, unitPrice: 18.50, itemName: 'USB-C Cable (2m)' }
+      },
+      totalValue: 19510.00,
+      utilizationRate: 95.2,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      valueAtRisk: 890.00,
+      issues: ['Minor stock variance in Keyboards']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'sup-stock-6',
+    name: 'Industrial Equipment LLC',
+    type: 'supplier',
+    contactPerson: 'Hassan Al-Rawahi',
+    email: 'hassan@industrial-eq.om',
+    phone: '+968 2461 7890',
+    stockTracking: {
+      suppliedProducts: ['107', '103'],
+      inventory: {
+        '107': { quantity: 280, minStock: 100, maxStock: 500, unitPrice: 45.00, itemName: 'Ergonomic Office Chair' },
+        '103': { quantity: 85, minStock: 50, maxStock: 150, unitPrice: 499.99, itemName: 'Executive Desk' }
+      },
+      totalValue: 55099.15,
+      utilizationRate: 101.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      valueAtRisk: 625.00,
+      issues: ['Slightly above optimal stock levels']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  // LOW (2)
+  companies.push({
+    id: 'sup-stock-7',
+    name: 'Premium Tech Imports',
+    type: 'supplier',
+    contactPerson: 'Rashid Al-Kindi',
+    email: 'rashid@premiumtech.om',
+    phone: '+968 2462 2345',
+    stockTracking: {
+      suppliedProducts: ['102', '110'],
+      inventory: {
+        '102': { quantity: 120, minStock: 40, maxStock: 200, unitPrice: 299.99, itemName: 'Samsung 27" Monitor' },
+        '110': { quantity: 240, minStock: 100, maxStock: 800, unitPrice: 20.00, itemName: 'Microsoft Wireless Mouse' }
+      },
+      totalValue: 40798.80,
+      utilizationRate: 98.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      valueAtRisk: 0,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  companies.push({
+    id: 'sup-stock-8',
+    name: 'Quality Electronics Trading',
+    type: 'supplier',
+    contactPerson: 'Mariam Al-Habsi',
+    email: 'mariam@qualityelec.om',
+    phone: '+968 2463 6789',
+    stockTracking: {
+      suppliedProducts: ['108', '106'],
+      inventory: {
+        '108': { quantity: 475, minStock: 150, maxStock: 800, unitPrice: 35.00, itemName: 'Logitech Wireless Keyboard' },
+        '106': { quantity: 190, minStock: 80, maxStock: 300, unitPrice: 15.99, itemName: 'Spiral Notebooks (Pack of 10)' }
+      },
+      totalValue: 19666.10,
+      utilizationRate: 99.2,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      valueAtRisk: 0,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  // ========== CUSTOMERS/RENTERS (12 total) ==========
+
+  const today = new Date()
+  const fiveDaysFromNow = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000)
+  const tenDaysFromNow = new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000)
+  const twentyDaysFromNow = new Date(today.getTime() + 20 * 24 * 60 * 60 * 1000)
+
+  // CRITICAL (2)
+  companies.push({
+    id: 'renter-stock-1',
+    name: 'Muscat Dairy Products Co.',
+    type: 'customer_renter',
+    email: 'operations@muscatdairy.om',
+    phone: '+968 2470 1234',
+    rentalInfo: {
+      slotId: 'slot-1205',
+      warehouseId: '3',
+      warehouseName: 'Sohar Industrial Warehouse',
+      slotType: 'cold_storage',
+      capacity: '1000 kg',
+      rentalStartDate: '2024-10-01',
+      rentalEndDate: '2025-04-01',
+      monthlyRate: 90.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-dairy-1',
+          itemName: 'Fresh Milk (1L bottles)',
+          category: 'Dairy',
+          quantity: 850,
+          minStock: 200,
+          maxStock: 600,
+          unitValue: 1.80,
+          expirationDate: fiveDaysFromNow.toISOString()
+        },
+        {
+          itemId: 'renter-dairy-2',
+          itemName: 'Yogurt Cups',
+          category: 'Dairy',
+          quantity: 95,
+          minStock: 150,
+          maxStock: 400,
+          unitValue: 1.20,
+          expirationDate: tenDaysFromNow.toISOString()
+        }
+      ],
+      totalValue: 1644.00,
+      capacityUsed: 980,
+      capacityLimit: 1000,
+      utilizationRate: 98.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      expiringItemsCount: 2,
+      capacityIssue: true,
+      issues: [
+        '850 units expiring in 5 days (Fresh Milk)',
+        'Near capacity limit (98%)',
+        'Yogurt understocked (95/150)'
+      ]
+    },
+    priority: 'critical',
+    stockStatus: 'critical'
+  })
+
+  companies.push({
+    id: 'renter-stock-2',
+    name: 'Al-Batinah Fresh Produce',
+    type: 'customer_renter',
+    email: 'info@albatinah-fresh.om',
+    phone: '+968 2471 5678',
+    rentalInfo: {
+      slotId: 'slot-2103',
+      warehouseId: '2',
+      warehouseName: 'Salalah Distribution Center',
+      slotType: 'cold_storage',
+      capacity: '800 kg',
+      rentalStartDate: '2024-11-01',
+      rentalEndDate: '2025-05-01',
+      monthlyRate: 75.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-produce-1',
+          itemName: 'Fresh Tomatoes (boxes)',
+          category: 'Produce',
+          quantity: 680,
+          minStock: 100,
+          maxStock: 500,
+          unitValue: 3.50,
+          expirationDate: fiveDaysFromNow.toISOString()
+        },
+        {
+          itemId: 'renter-produce-2',
+          itemName: 'Lettuce (crates)',
+          category: 'Produce',
+          quantity: 45,
+          minStock: 80,
+          maxStock: 300,
+          unitValue: 2.20,
+          expirationDate: tenDaysFromNow.toISOString()
+        }
+      ],
+      totalValue: 2479.00,
+      capacityUsed: 760,
+      capacityLimit: 800,
+      utilizationRate: 95.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      expiringItemsCount: 2,
+      capacityIssue: true,
+      issues: [
+        'Overstock: Tomatoes expiring in 5 days (680/500)',
+        'Near capacity (95%)',
+        'Lettuce understocked (45/80)'
+      ]
+    },
+    priority: 'critical',
+    stockStatus: 'critical'
+  })
+
+  // HIGH (3)
+  companies.push({
+    id: 'renter-stock-3',
+    name: 'Dhofar Food Trading',
+    type: 'customer_renter',
+    email: 'contact@dhofarfood.om',
+    phone: '+968 2472 9012',
+    rentalInfo: {
+      slotId: 'slot-3205',
+      warehouseId: '1',
+      warehouseName: 'Muscat Central Warehouse',
+      slotType: 'pallet',
+      capacity: '1200 kg',
+      rentalStartDate: '2024-09-15',
+      rentalEndDate: '2025-03-15',
+      monthlyRate: 110.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-food-1',
+          itemName: 'Canned Goods (pallets)',
+          category: 'Food',
+          quantity: 550,
+          minStock: 200,
+          maxStock: 600,
+          unitValue: 8.50,
+          expirationDate: twentyDaysFromNow.toISOString()
+        },
+        {
+          itemId: 'renter-food-2',
+          itemName: 'Rice Bags (50kg)',
+          category: 'Food',
+          quantity: 85,
+          minStock: 150,
+          maxStock: 400,
+          unitValue: 25.00,
+          expirationDate: new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 6800.00,
+      capacityUsed: 1050,
+      capacityLimit: 1200,
+      utilizationRate: 87.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 1,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: [
+        'Rice bags understocked (85/150)',
+        'Moderate capacity usage (87.5%)'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'renter-stock-4',
+    name: 'Nizwa Agricultural Supplies',
+    type: 'customer_renter',
+    email: 'supplies@nizwa-ag.om',
+    phone: '+968 2473 3456',
+    rentalInfo: {
+      slotId: 'slot-4107',
+      warehouseId: '4',
+      warehouseName: 'Nizwa Regional Hub',
+      slotType: 'shelf',
+      capacity: '500 kg',
+      rentalStartDate: '2024-10-10',
+      rentalEndDate: '2025-04-10',
+      monthlyRate: 65.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-ag-1',
+          itemName: 'Seeds (packages)',
+          category: 'Agriculture',
+          quantity: 320,
+          minStock: 100,
+          maxStock: 250,
+          unitValue: 4.50,
+          expirationDate: new Date(today.getTime() + 45 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          itemId: 'renter-ag-2',
+          itemName: 'Fertilizer (bags)',
+          category: 'Agriculture',
+          quantity: 55,
+          minStock: 100,
+          maxStock: 300,
+          unitValue: 12.00,
+          expirationDate: new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 2100.00,
+      capacityUsed: 410,
+      capacityLimit: 500,
+      utilizationRate: 82.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: [
+        'Seeds overstocked (320/250)',
+        'Fertilizer understocked (55/100)'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'renter-stock-5',
+    name: 'Sohar SME Warehouse Rentals',
+    type: 'customer_renter',
+    email: 'rentals@sohar-sme.om',
+    phone: '+968 2474 7890',
+    rentalInfo: {
+      slotId: 'slot-5208',
+      warehouseId: '3',
+      warehouseName: 'Sohar Industrial Warehouse',
+      slotType: 'pallet',
+      capacity: '1500 kg',
+      rentalStartDate: '2024-08-20',
+      rentalEndDate: '2025-02-20',
+      monthlyRate: 125.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-sme-1',
+          itemName: 'Office Supplies (boxes)',
+          category: 'Supplies',
+          quantity: 480,
+          minStock: 150,
+          maxStock: 400,
+          unitValue: 15.00,
+          expirationDate: new Date(today.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          itemId: 'renter-sme-2',
+          itemName: 'Electronics (pallets)',
+          category: 'Electronics',
+          quantity: 95,
+          minStock: 150,
+          maxStock: 500,
+          unitValue: 85.00,
+          expirationDate: new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 15275.00,
+      capacityUsed: 1280,
+      capacityLimit: 1500,
+      utilizationRate: 85.3,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: [
+        'Office Supplies overstocked (480/400)',
+        'Electronics understocked (95/150)'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  // MEDIUM (4)
+  companies.push({
+    id: 'renter-stock-6',
+    name: 'Sur Trading Company',
+    type: 'customer_renter',
+    email: 'info@sur-trading.om',
+    phone: '+968 2475 2345',
+    rentalInfo: {
+      slotId: 'slot-6109',
+      warehouseId: '5',
+      warehouseName: 'Sur Coastal Warehouse',
+      slotType: 'shelf',
+      capacity: '600 kg',
+      rentalStartDate: '2024-11-05',
+      rentalEndDate: '2025-05-05',
+      monthlyRate: 70.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-sur-1',
+          itemName: 'Fishing Equipment',
+          category: 'Equipment',
+          quantity: 280,
+          minStock: 100,
+          maxStock: 350,
+          unitValue: 18.00,
+          expirationDate: new Date(today.getTime() + 200 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 5040.00,
+      capacityUsed: 480,
+      capacityLimit: 600,
+      utilizationRate: 80.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: ['Slight overstock in fishing equipment']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'renter-stock-7',
+    name: 'Buraimi Export Hub',
+    type: 'customer_renter',
+    email: 'export@buraimi-hub.om',
+    phone: '+968 2476 6789',
+    rentalInfo: {
+      slotId: 'slot-7210',
+      warehouseId: '7',
+      warehouseName: 'Buraimi Border Depot',
+      slotType: 'pallet',
+      capacity: '2000 kg',
+      rentalStartDate: '2024-07-15',
+      rentalEndDate: '2025-01-15',
+      monthlyRate: 150.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-export-1',
+          itemName: 'Dates (boxes)',
+          category: 'Food',
+          quantity: 420,
+          minStock: 200,
+          maxStock: 500,
+          unitValue: 22.00,
+          expirationDate: new Date(today.getTime() + 120 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          itemId: 'renter-export-2',
+          itemName: 'Handicrafts (crates)',
+          category: 'Goods',
+          quantity: 180,
+          minStock: 100,
+          maxStock: 300,
+          unitValue: 45.00,
+          expirationDate: new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 17340.00,
+      capacityUsed: 1680,
+      capacityLimit: 2000,
+      utilizationRate: 84.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: ['Minor stock variations']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'renter-stock-8',
+    name: 'Ibri Local Traders',
+    type: 'customer_renter',
+    email: 'traders@ibri-local.om',
+    phone: '+968 2477 1111',
+    rentalInfo: {
+      slotId: 'slot-8311',
+      warehouseId: '8',
+      warehouseName: 'Ibri Regional Storage',
+      slotType: 'shelf',
+      capacity: '450 kg',
+      rentalStartDate: '2024-09-25',
+      rentalEndDate: '2025-03-25',
+      monthlyRate: 60.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-ibri-1',
+          itemName: 'Textiles (rolls)',
+          category: 'Textiles',
+          quantity: 240,
+          minStock: 100,
+          maxStock: 300,
+          unitValue: 28.00,
+          expirationDate: new Date(today.getTime() + 300 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 6720.00,
+      capacityUsed: 380,
+      capacityLimit: 450,
+      utilizationRate: 84.4,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: ['Stock levels acceptable']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'renter-stock-9',
+    name: 'Rustaq Retail Storage',
+    type: 'customer_renter',
+    email: 'storage@rustaq-retail.om',
+    phone: '+968 2478 5555',
+    rentalInfo: {
+      slotId: 'slot-9412',
+      warehouseId: '9',
+      warehouseName: 'Rustaq Central Hub',
+      slotType: 'pallet',
+      capacity: '900 kg',
+      rentalStartDate: '2024-10-20',
+      rentalEndDate: '2025-04-20',
+      monthlyRate: 85.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-rustaq-1',
+          itemName: 'Consumer Goods (boxes)',
+          category: 'Retail',
+          quantity: 350,
+          minStock: 150,
+          maxStock: 450,
+          unitValue: 12.50,
+          expirationDate: new Date(today.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 4375.00,
+      capacityUsed: 720,
+      capacityLimit: 900,
+      utilizationRate: 80.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: ['Minor stock variations']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  // LOW (3)
+  companies.push({
+    id: 'renter-stock-10',
+    name: 'Khasab Import Services',
+    type: 'customer_renter',
+    email: 'imports@khasab-services.om',
+    phone: '+968 2479 9999',
+    rentalInfo: {
+      slotId: 'slot-10513',
+      warehouseId: '10',
+      warehouseName: 'Khasab Northern Port',
+      slotType: 'shelf',
+      capacity: '700 kg',
+      rentalStartDate: '2024-08-10',
+      rentalEndDate: '2025-02-10',
+      monthlyRate: 80.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-khasab-1',
+          itemName: 'Import Goods (pallets)',
+          category: 'Imports',
+          quantity: 280,
+          minStock: 100,
+          maxStock: 400,
+          unitValue: 32.00,
+          expirationDate: new Date(today.getTime() + 250 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 8960.00,
+      capacityUsed: 520,
+      capacityLimit: 700,
+      utilizationRate: 74.3,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  companies.push({
+    id: 'renter-stock-11',
+    name: 'Duqm Logistics Co.',
+    type: 'customer_renter',
+    email: 'logistics@duqm-log.om',
+    phone: '+968 2480 3333',
+    rentalInfo: {
+      slotId: 'slot-11614',
+      warehouseId: '11',
+      warehouseName: 'Duqm Special Economic Zone',
+      slotType: 'pallet',
+      capacity: '1800 kg',
+      rentalStartDate: '2024-09-01',
+      rentalEndDate: '2025-03-01',
+      monthlyRate: 140.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-duqm-1',
+          itemName: 'Industrial Parts (crates)',
+          category: 'Industrial',
+          quantity: 320,
+          minStock: 150,
+          maxStock: 500,
+          unitValue: 55.00,
+          expirationDate: new Date(today.getTime() + 400 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 17600.00,
+      capacityUsed: 1350,
+      capacityLimit: 1800,
+      utilizationRate: 75.0,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  companies.push({
+    id: 'renter-stock-12',
+    name: 'Bahla Heritage Crafts Storage',
+    type: 'customer_renter',
+    email: 'heritage@bahla-crafts.om',
+    phone: '+968 2481 7777',
+    rentalInfo: {
+      slotId: 'slot-12715',
+      warehouseId: '12',
+      warehouseName: 'Bahla Heritage Center',
+      slotType: 'shelf',
+      capacity: '550 kg',
+      rentalStartDate: '2024-10-05',
+      rentalEndDate: '2025-04-05',
+      monthlyRate: 72.00
+    },
+    stockTracking: {
+      storedItems: [
+        {
+          itemId: 'renter-bahla-1',
+          itemName: 'Pottery (boxes)',
+          category: 'Crafts',
+          quantity: 180,
+          minStock: 80,
+          maxStock: 300,
+          unitValue: 38.00,
+          expirationDate: new Date(today.getTime() + 500 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ],
+      totalValue: 6840.00,
+      capacityUsed: 420,
+      capacityLimit: 550,
+      utilizationRate: 76.4,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      expiringItemsCount: 0,
+      capacityIssue: false,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  // ========== BRANDS (8 total) ==========
+
+  // CRITICAL (1)
+  companies.push({
+    id: 'brand-stock-1',
+    name: 'HP Inc.',
+    type: 'brand_manufacturer',
+    category: 'Electronics',
+    website: 'https://hp.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '102-hp',
+          itemName: 'HP 24" Monitor',
+          totalQuantity: 35,
+          minStockLevel: 80,
+          maxStockLevel: 300,
+          unitPrice: 199.99
+        },
+        {
+          itemId: '108-hp',
+          itemName: 'HP Wireless Keyboard',
+          totalQuantity: 520,
+          minStockLevel: 100,
+          maxStockLevel: 350,
+          unitPrice: 32.00
+        }
+      ],
+      totalProducts: 2,
+      totalQuantity: 555,
+      totalValue: 23639.65,
+      lowStockProducts: 1,
+      overstockProducts: 1,
+      utilizationRate: 128.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      brandImportance: 'high',
+      totalValue: 23639.65,
+      issues: [
+        'HP Monitor critically understocked (35/80)',
+        'HP Keyboard overstocked (520/350)',
+        'High-value brand with major stock issues'
+      ]
+    },
+    priority: 'critical',
+    stockStatus: 'critical'
+  })
+
+  // HIGH (2)
+  companies.push({
+    id: 'brand-stock-2',
+    name: 'Samsung Electronics',
+    type: 'brand_manufacturer',
+    category: 'Electronics',
+    website: 'https://samsung.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '102',
+          itemName: 'Samsung 27" Monitor',
+          totalQuantity: 150,
+          minStockLevel: 40,
+          maxStockLevel: 200,
+          unitPrice: 299.99
+        },
+        {
+          itemId: '102-b',
+          itemName: 'Samsung 32" 4K Monitor',
+          totalQuantity: 45,
+          minStockLevel: 60,
+          maxStockLevel: 180,
+          unitPrice: 449.99
+        },
+        {
+          itemId: '102-c',
+          itemName: 'Samsung Curved Monitor 34"',
+          totalQuantity: 220,
+          minStockLevel: 40,
+          maxStockLevel: 150,
+          unitPrice: 599.99
+        }
+      ],
+      totalProducts: 3,
+      totalQuantity: 415,
+      totalValue: 199446.85,
+      lowStockProducts: 1,
+      overstockProducts: 1,
+      utilizationRate: 106.8,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      brandImportance: 'high',
+      totalValue: 199446.85,
+      issues: [
+        '32" 4K Monitor understocked (45/60)',
+        '34" Curved Monitor overstocked (220/150)'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'brand-stock-3',
+    name: 'Logitech International',
+    type: 'brand_manufacturer',
+    category: 'Electronics',
+    website: 'https://logitech.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '108',
+          itemName: 'Logitech Wireless Keyboard',
+          totalQuantity: 920,
+          minStockLevel: 150,
+          maxStockLevel: 800,
+          unitPrice: 35.00
+        },
+        {
+          itemId: '110',
+          itemName: 'Logitech Mouse MX Master',
+          totalQuantity: 65,
+          minStockLevel: 100,
+          maxStockLevel: 400,
+          unitPrice: 89.99
+        }
+      ],
+      totalProducts: 2,
+      totalQuantity: 985,
+      totalValue: 38049.35,
+      lowStockProducts: 1,
+      overstockProducts: 1,
+      utilizationRate: 115.2,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 2,
+      brandImportance: 'high',
+      totalValue: 38049.35,
+      issues: [
+        'Keyboard overstocked (920/800)',
+        'MX Master mouse understocked (65/100)'
+      ]
+    },
+    priority: 'high',
+    stockStatus: 'needs_attention'
+  })
+
+  // MEDIUM (3)
+  companies.push({
+    id: 'brand-stock-4',
+    name: 'Microsoft Corporation',
+    type: 'brand_manufacturer',
+    category: 'Electronics',
+    website: 'https://microsoft.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '110',
+          itemName: 'Microsoft Wireless Mouse',
+          totalQuantity: 2340,
+          minStockLevel: 100,
+          maxStockLevel: 800,
+          unitPrice: 20.00
+        }
+      ],
+      totalProducts: 1,
+      totalQuantity: 2340,
+      totalValue: 46800.00,
+      lowStockProducts: 0,
+      overstockProducts: 1,
+      utilizationRate: 105.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 1,
+      brandImportance: 'high',
+      totalValue: 46800.00,
+      issues: ['Moderate overstock on wireless mouse']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'brand-stock-5',
+    name: 'Dell Technologies',
+    type: 'brand_manufacturer',
+    category: 'Electronics',
+    website: 'https://dell.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '102-dell',
+          itemName: 'Dell 27" Monitor',
+          totalQuantity: 180,
+          minStockLevel: 60,
+          maxStockLevel: 250,
+          unitPrice: 289.99
+        },
+        {
+          itemId: '108-dell',
+          itemName: 'Dell Wireless Keyboard',
+          totalQuantity: 290,
+          minStockLevel: 100,
+          maxStockLevel: 400,
+          unitPrice: 38.00
+        }
+      ],
+      totalProducts: 2,
+      totalQuantity: 470,
+      totalValue: 63217.20,
+      lowStockProducts: 0,
+      overstockProducts: 0,
+      utilizationRate: 102.3,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      brandImportance: 'medium',
+      totalValue: 63217.20,
+      issues: ['Minor stock variations']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  companies.push({
+    id: 'brand-stock-6',
+    name: 'Herman Miller',
+    type: 'brand_manufacturer',
+    category: 'Furniture',
+    website: 'https://hermanmiller.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '107',
+          itemName: 'Herman Miller Ergonomic Chair',
+          totalQuantity: 340,
+          minStockLevel: 100,
+          maxStockLevel: 500,
+          unitPrice: 845.00
+        }
+      ],
+      totalProducts: 1,
+      totalQuantity: 340,
+      totalValue: 287300.00,
+      lowStockProducts: 0,
+      overstockProducts: 0,
+      utilizationRate: 101.8,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      brandImportance: 'high',
+      totalValue: 287300.00,
+      issues: ['Slight overstock']
+    },
+    priority: 'medium',
+    stockStatus: 'needs_attention'
+  })
+
+  // LOW (2)
+  companies.push({
+    id: 'brand-stock-7',
+    name: 'IKEA',
+    type: 'brand_manufacturer',
+    category: 'Furniture',
+    website: 'https://ikea.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '103',
+          itemName: 'IKEA Executive Desk',
+          totalQuantity: 95,
+          minStockLevel: 50,
+          maxStockLevel: 150,
+          unitPrice: 399.99
+        },
+        {
+          itemId: '107-ikea',
+          itemName: 'IKEA Office Chair',
+          totalQuantity: 220,
+          minStockLevel: 100,
+          maxStockLevel: 400,
+          unitPrice: 149.99
+        }
+      ],
+      totalProducts: 2,
+      totalQuantity: 315,
+      totalValue: 70997.85,
+      lowStockProducts: 0,
+      overstockProducts: 0,
+      utilizationRate: 99.5,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      brandImportance: 'medium',
+      totalValue: 70997.85,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  companies.push({
+    id: 'brand-stock-8',
+    name: 'Staples Brand',
+    type: 'brand_manufacturer',
+    category: 'Stationery',
+    website: 'https://staples.com',
+    stockTracking: {
+      brandProducts: [
+        {
+          itemId: '104',
+          itemName: 'Staples A4 Paper Ream',
+          totalQuantity: 185,
+          minStockLevel: 60,
+          maxStockLevel: 250,
+          unitPrice: 12.99
+        },
+        {
+          itemId: '105',
+          itemName: 'Staples Ballpoint Pens',
+          totalQuantity: 420,
+          minStockLevel: 100,
+          maxStockLevel: 600,
+          unitPrice: 8.50
+        },
+        {
+          itemId: '106',
+          itemName: 'Staples Spiral Notebooks',
+          totalQuantity: 235,
+          minStockLevel: 80,
+          maxStockLevel: 300,
+          unitPrice: 15.99
+        }
+      ],
+      totalProducts: 3,
+      totalQuantity: 840,
+      totalValue: 10324.00,
+      lowStockProducts: 0,
+      overstockProducts: 0,
+      utilizationRate: 98.8,
+      lastUpdated: new Date().toISOString()
+    },
+    priorityFactors: {
+      stockDeviations: 0,
+      brandImportance: 'medium',
+      totalValue: 10324.00,
+      issues: []
+    },
+    priority: 'low',
+    stockStatus: 'optimal'
+  })
+
+  return companies
+}
+
 export const initializeData = () => {
   storage.setWarehouses(mockWarehouses)
   storage.setItems(mockItems)
@@ -981,6 +2207,13 @@ export const initializeData = () => {
     console.log('✅ Transfers initialized!')
   }
 
+  // Initialize company stocks
+  const existingCompanyStocks = storage.getCompanyStocks()
+  if (!existingCompanyStocks || existingCompanyStocks.length === 0) {
+    storage.setCompanyStocks(generateCompanyStockData())
+    console.log('✅ Company stocks initialized! 28 companies (8 suppliers, 12 renters, 8 brands)')
+  }
+
   console.log('✅ Mock data initialized successfully!')
   console.log('📦 Warehouses:', mockWarehouses.length)
   console.log('📊 Items:', mockItems.length)
@@ -991,6 +2224,7 @@ export const initializeData = () => {
   console.log('📋 Purchase Orders:', 4)
   console.log('🏪 Marketplace Slots: 3196 (620 available, 60 rented, 2516 occupied)')
   console.log('🚚 Transfers:', 3)
+  console.log('🏭 Company Stocks: 28 (8 suppliers, 12 renters, 8 brands)')
 }
 
 export { temperatureRanges, mockSuppliers }
