@@ -468,92 +468,110 @@ const generateMockPurchaseOrders = () => {
 
 // Mock Marketplace Slots (for SME rental)
 const generateMockMarketplaceSlots = () => {
-  return [
-    {
-      id: 'slot-1',
-      warehouseId: '1',
-      warehouseName: 'Muscat Central Warehouse',
-      slotType: 'pallet',
-      size: '1.2m x 1.0m',
-      capacity: '1000 kg',
-      pricePerDay: 5.00, // OMR
-      status: 'available',
-      features: ['Climate Controlled', '24/7 Access', 'Security Cameras'],
-      createdAt: new Date('2024-06-01').toISOString()
-    },
-    {
-      id: 'slot-2',
-      warehouseId: '1',
-      warehouseName: 'Muscat Central Warehouse',
-      slotType: 'shelf',
-      size: '2.0m x 0.5m',
-      capacity: '500 kg',
-      pricePerDay: 3.00,
-      status: 'rented',
-      renterId: 'sme-1',
-      renterName: 'Small Business LLC',
-      renterEmail: 'contact@smallbusiness.om',
-      rentalStartDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-      rentalEndDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(),
-      commission: 4, // percentage
-      features: ['Standard Storage', 'Daily Access'],
-      createdAt: new Date('2024-06-01').toISOString()
-    },
-    {
-      id: 'slot-3',
-      warehouseId: '2',
-      warehouseName: 'Salalah Distribution Center',
-      slotType: 'pallet',
-      size: '1.2m x 1.0m',
-      capacity: '1200 kg',
-      pricePerDay: 4.50,
-      status: 'available',
-      features: ['Ambient Storage', 'Loading Dock Access'],
-      createdAt: new Date('2024-06-05').toISOString()
-    },
-    {
-      id: 'slot-4',
-      warehouseId: '3',
-      warehouseName: 'Sohar Industrial Warehouse',
-      slotType: 'cold_storage',
-      size: '1.5m x 1.0m',
-      capacity: '800 kg',
-      pricePerDay: 8.00,
-      status: 'rented',
-      renterId: 'sme-2',
-      renterName: 'Fresh Foods Trading',
-      renterEmail: 'info@freshfoods.om',
-      rentalStartDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-      rentalEndDate: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000).toISOString(),
-      commission: 4,
-      features: ['Cold Storage 2-8°C', 'Temperature Monitoring', '24/7 Access'],
-      createdAt: new Date('2024-06-10').toISOString()
-    },
-    {
-      id: 'slot-5',
-      warehouseId: '4',
-      warehouseName: 'Nizwa Regional Hub',
-      slotType: 'shelf',
-      size: '1.0m x 0.5m',
-      capacity: '300 kg',
-      pricePerDay: 2.50,
-      status: 'available',
-      features: ['Refrigerated Storage', 'Security'],
-      createdAt: new Date('2024-06-15').toISOString()
-    },
-    {
-      id: 'slot-6',
-      warehouseId: '7',
-      warehouseName: 'Buraimi Border Depot',
-      slotType: 'pallet',
-      size: '1.2m x 1.0m',
-      capacity: '1000 kg',
-      pricePerDay: 4.00,
-      status: 'available',
-      features: ['Border Access', 'Customs Support', 'Standard Storage'],
-      createdAt: new Date('2024-06-20').toISOString()
-    }
+  const slots = []
+  const slotTypes = ['pallet', 'shelf', 'cold_storage']
+  const sizes = {
+    pallet: '1.2m x 1.0m',
+    shelf: '2.0m x 0.5m',
+    cold_storage: '1.5m x 1.0m'
+  }
+  const capacities = {
+    pallet: '1000 kg',
+    shelf: '500 kg',
+    cold_storage: '800 kg'
+  }
+
+  // Prices to achieve average of 2.23 OMR
+  const priceRanges = [1.50, 1.80, 2.00, 2.20, 2.30, 2.50, 2.80, 3.00]
+
+  const featureOptions = [
+    ['Climate Controlled', '24/7 Access', 'Security Cameras'],
+    ['Standard Storage', 'Daily Access'],
+    ['Ambient Storage', 'Loading Dock Access'],
+    ['Cold Storage 2-8°C', 'Temperature Monitoring', '24/7 Access'],
+    ['Refrigerated Storage', 'Security'],
+    ['Border Access', 'Customs Support', 'Standard Storage'],
+    ['Fire Safety', 'CCTV', 'Access Control'],
+    ['Pest Control', 'Regular Cleaning', 'Staff Support']
   ]
+
+  const renterNames = [
+    'Small Business LLC', 'Fresh Foods Trading', 'Tech Startup Co',
+    'Local Retail Shop', 'E-commerce Venture', 'Import Export Ltd',
+    'Family Business Est', 'Trading Company', 'Distribution Hub',
+    'Wholesale Supplies'
+  ]
+
+  let slotId = 1
+
+  // Generate 620 available slots
+  for (let i = 0; i < 620; i++) {
+    const warehouse = mockWarehouses[i % mockWarehouses.length]
+    const slotType = slotTypes[Math.floor(Math.random() * slotTypes.length)]
+    const pricePerDay = priceRanges[Math.floor(Math.random() * priceRanges.length)]
+
+    slots.push({
+      id: `slot-${slotId++}`,
+      warehouseId: warehouse.id,
+      warehouseName: warehouse.name,
+      slotType,
+      size: sizes[slotType],
+      capacity: capacities[slotType],
+      pricePerDay,
+      status: 'available',
+      features: featureOptions[Math.floor(Math.random() * featureOptions.length)],
+      createdAt: new Date('2024-06-01').toISOString()
+    })
+  }
+
+  // Generate 60 rented slots
+  for (let i = 0; i < 60; i++) {
+    const warehouse = mockWarehouses[i % mockWarehouses.length]
+    const slotType = slotTypes[Math.floor(Math.random() * slotTypes.length)]
+    const pricePerDay = priceRanges[Math.floor(Math.random() * priceRanges.length)]
+    const renterName = renterNames[Math.floor(Math.random() * renterNames.length)]
+
+    slots.push({
+      id: `slot-${slotId++}`,
+      warehouseId: warehouse.id,
+      warehouseName: warehouse.name,
+      slotType,
+      size: sizes[slotType],
+      capacity: capacities[slotType],
+      pricePerDay,
+      status: 'rented',
+      renterId: `sme-${i + 1}`,
+      renterName,
+      renterEmail: `contact@${renterName.toLowerCase().replace(/\s+/g, '')}.om`,
+      rentalStartDate: new Date(Date.now() - (Math.floor(Math.random() * 20) + 1) * 24 * 60 * 60 * 1000).toISOString(),
+      rentalEndDate: new Date(Date.now() + (Math.floor(Math.random() * 30) + 10) * 24 * 60 * 60 * 1000).toISOString(),
+      commission: 4,
+      features: featureOptions[Math.floor(Math.random() * featureOptions.length)],
+      createdAt: new Date('2024-06-01').toISOString()
+    })
+  }
+
+  // Generate 2516 occupied/reserved slots (internal use, not listed in marketplace)
+  for (let i = 0; i < 2516; i++) {
+    const warehouse = mockWarehouses[i % mockWarehouses.length]
+    const slotType = slotTypes[Math.floor(Math.random() * slotTypes.length)]
+    const pricePerDay = priceRanges[Math.floor(Math.random() * priceRanges.length)]
+
+    slots.push({
+      id: `slot-${slotId++}`,
+      warehouseId: warehouse.id,
+      warehouseName: warehouse.name,
+      slotType,
+      size: sizes[slotType],
+      capacity: capacities[slotType],
+      pricePerDay,
+      status: 'occupied', // Internal use, not available for marketplace
+      features: featureOptions[Math.floor(Math.random() * featureOptions.length)],
+      createdAt: new Date('2024-06-01').toISOString()
+    })
+  }
+
+  return slots
 }
 
 // Mock Transfer Records
@@ -952,12 +970,9 @@ export const initializeData = () => {
     console.log('✅ Purchase orders initialized!')
   }
 
-  // Initialize marketplace slots
-  const existingSlots = storage.getMarketplaceSlots()
-  if (!existingSlots || existingSlots.length === 0) {
-    storage.setMarketplaceSlots(generateMockMarketplaceSlots())
-    console.log('✅ Marketplace slots initialized!')
-  }
+  // Initialize marketplace slots (force regeneration to update slot counts)
+  storage.setMarketplaceSlots(generateMockMarketplaceSlots())
+  console.log('✅ Marketplace slots initialized! Total: 3196, Available: 620, Rented: 60')
 
   // Initialize transfers
   const existingTransfers = storage.getTransfers()
@@ -974,7 +989,7 @@ export const initializeData = () => {
   console.log('👥 Users:', mockUsers.length)
   console.log('🏢 Suppliers:', mockSuppliers.length)
   console.log('📋 Purchase Orders:', 4)
-  console.log('🏪 Marketplace Slots:', 6)
+  console.log('🏪 Marketplace Slots: 3196 (620 available, 60 rented, 2516 occupied)')
   console.log('🚚 Transfers:', 3)
 }
 
